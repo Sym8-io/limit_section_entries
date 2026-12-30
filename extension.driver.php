@@ -191,6 +191,8 @@ class extension_Limit_Section_Entries extends Extension
     {
         $callback = Administration::instance()->getPageCallback();
 
+        $callback['context']['page'] = $callback['context']['page'] ?? null;
+
         // manipulate success message
         if (in_array($callback['context']['page'], array('new', 'edit'))) {
             $flag_create = false;
@@ -327,6 +329,8 @@ class extension_Limit_Section_Entries extends Extension
 
     public function dAddSectionElements($context)
     {
+        $context['meta']['max_entries'] = $context['meta']['max_entries'] ?? null;
+
         $fieldset = new XMLElement('fieldset', null, array('class' => 'settings'));
         $legend = new XMLElement('legend', __('Limit Section Entries'));
         $label = Widget::Label(__('Maximum entries'));
@@ -375,14 +379,18 @@ class extension_Limit_Section_Entries extends Extension
 
     private function _fetchUrlParams()
     {
+        $params = false;
+
         if (count($_GET) > 2) {
             $params = "?";
         }
 
         foreach ($_GET as $key => $value) {
-            if (in_array($key, array('symphony-page', 'mode'))) {
+            if (in_array($key, array('symphony-page', 'mode')) || $key == 'filter') {
                 continue;
             }
+
+            if (is_array($value)) $value = reset($value);
 
             $params .= "{$key}={$value}";
             if (next($_GET)) {
